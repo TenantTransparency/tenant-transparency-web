@@ -107,7 +107,10 @@ export default function PropertySearch({ onSelectProperty }) {
                 tabIndex={0}
                 onKeyDown={(e) => e.key === 'Enter' && onSelectProperty(p.property_id, p.address)}
               >
-                <div className="address">{p.address}</div>
+                <div className="address">
+                  {p.address}
+                  {p.zip ? <span className="zip"> · {p.zip}</span> : null}
+                </div>
                 <div className="meta">
                   <span className={`badge violations${p.violation_count === 0 ? ' clean' : ''}`}>
                     {p.violation_count} violation{p.violation_count === 1 ? '' : 's'}

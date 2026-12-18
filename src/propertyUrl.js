@@ -38,15 +38,18 @@ export function titleCaseAddress(address) {
 // report are thin pages: still viewable, but kept out of search results.
 export function propertySeo(detail) {
   const addr = titleCaseAddress(detail.address)
+  // "Chicago" or "Chicago, IL 60617" once the property has a ZIP.
+  const place = detail.zip ? `Chicago, IL ${detail.zip}` : 'Chicago'
   const violations = detail.violations?.length ?? 0
   const reports = detail.published_reports?.length ?? 0
   const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`
   const description =
     violations > 0 || reports > 0
-      ? `Public building violation history for ${addr}, Chicago: ${plural(violations, 'violation')} on record and ${plural(reports, 'published renter report')}. Know before you lease.`
-      : `Public records and renter reports for ${addr}, Chicago. No violations appear in the public records we reviewed. Know before you lease.`
+      ? `Public building violation history for ${addr}, ${place}: ${plural(violations, 'violation')} on record and ${plural(reports, 'published renter report')}. Know before you lease.`
+      : `Public records and renter reports for ${addr}, ${place}. No violations appear in the public records we reviewed. Know before you lease.`
   return {
     addr,
+    place,
     title: `${addr}, Chicago: Violations & Renter Reports | Tenant Transparency`,
     description,
     indexable: violations > 0 || reports > 0,

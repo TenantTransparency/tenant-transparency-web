@@ -77,6 +77,7 @@ export default function PropertyDetail({ propertyId, onBack }) {
         <>
           <div className="detail-header">
             <h1>{detail.address}</h1>
+            <p className="property-location">Chicago, IL{detail.zip ? ` ${detail.zip}` : ''}</p>
             <p className="property-type">
               {detail.property_type.replace('_', ' ')}
               {detail.unit_count ? ` · ${detail.unit_count} units` : ''}

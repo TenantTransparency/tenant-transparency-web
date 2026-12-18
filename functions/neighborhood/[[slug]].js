@@ -43,7 +43,13 @@ export async function onRequest({ request, env, params }) {
   const slug = (Array.isArray(params.slug) ? params.slug.join('/') : params.slug || '').replace(/\/+$/, '')
 
   const areasRes = await apiJson(env, '/api/map/community-areas', 1800)
-  if (!areasRes.ok) return shell(request, env, { headers: { 'cache-control': 'no-store' } })
+  // API down: app shell as a 503 so crawlers retry instead of indexing an empty page.
+  if (!areasRes.ok) {
+    return shell(request, env, {
+      status: 503,
+      headers: { 'cache-control': 'no-store', 'retry-after': '3600' },
+    })
+  }
 
   const area = findAreaBySlug(areasRes.data, slug)
   if (!area) return notFound(request, env)

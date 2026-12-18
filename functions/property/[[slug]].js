@@ -18,7 +18,7 @@ function summaryHtml(detail, seo) {
     .map((v) => `<li>${esc(v.violation_date || 'date unknown')}: ${esc(v.description || 'violation')}${v.status ? ` (${esc(v.status)})` : ''}</li>`)
     .join('')
   return `<main style="font-family:Arial,Helvetica,sans-serif;max-width:760px;margin:32px auto;padding:0 20px;line-height:1.6">
-<h1>${esc(seo.addr)}, Chicago</h1>
+<h1>${esc(seo.addr)}, ${esc(seo.place)}</h1>
 <p>${esc(seo.description)}</p>
 ${owners ? `<h2>Ownership on file</h2><ul>${owners}</ul>` : ''}
 <h2>Building violations (${seo.violations})</h2>${recent ? `<ul>${recent}</ul>` : '<p>No violations appear in the public records we reviewed.</p>'}
@@ -40,8 +40,14 @@ export async function onRequest({ request, env, params }) {
     const res = await apiJson(env, `/api/properties/${id}`)
     if (res.status === 404) return notFound(request, env)
     if (!res.ok) {
-      // API asleep or down: serve the normal app shell and let the browser load it.
-      return shell(request, env, { headers: { 'cache-control': 'no-store' } })
+      // API asleep or down: serve the app shell so visitors still get the app,
+      // but as a 503 with Retry-After. A 200 here gave crawlers thousands of
+      // identical empty pages with no canonical tag, which Search Console
+      // reported as duplicates. A 503 tells them to come back later instead.
+      return shell(request, env, {
+        status: 503,
+        headers: { 'cache-control': 'no-store', 'retry-after': '3600' },
+      })
     }
     detail = res.data
   }
@@ -76,6 +82,7 @@ export async function onRequest({ request, env, params }) {
           streetAddress: seo.addr,
           addressLocality: 'Chicago',
           addressRegion: 'IL',
+          ...(detail.zip ? { postalCode: detail.zip } : {}),
           addressCountry: 'US',
         },
         ...(detail.latitude != null && detail.longitude != null
